@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JoinXN Profile</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>body{margin:0;font-family:system-ui;background:#070b1a;color:#eef1ff;display:flex;justify-content:center;padding:32px 16px}.card{width:100%;max-width:440px;text-align:center}.ava{width:96px;height:96px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900}h1{margin:14px 0 4px}.addr{color:#67e8f9;font-weight:700}.bio{color:#9aa7d0}a.btn{display:block;background:#0d1430;border:1px solid #2a3a6e;color:#fff;text-decoration:none;padding:15px;border-radius:14px;margin:12px 0;font-weight:700}.foot{margin-top:28px;color:#9aa7d0;font-size:13px}.foot a{color:#67e8f9}</style></head><body><div class="card" id="c">Loading…</div><script>
+const sb=supabase.createClient("https://xebftigxldyoitqklhzi.supabase.co","sb_publishable_2sOSelJ83Hg3Ge12Am0hHg_tYSCCW4q");
+(async()=>{const q=new URLSearchParams(location.search);let name=(q.get("name")||"").toLowerCase();let ending=q.get("ending")||"joinxn.cyou";
+if(!name){const h=location.hostname.split(".");if(h.length>2){name=h[0];ending=h.slice(1).join(".");}}
+const full=name+"."+ending;document.title=full+" — JoinXN";
+const{data:d}=await sb.from("domains").select("*").eq("full_domain",full).eq("status","active").single();
+let prof=null;if(d){const{data:p}=await sb.from("profiles").select("*").eq("id",d.user_id).single();prof=p;}
+const esc=s=>(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+if(!d){document.getElementById("c").innerHTML=`<div class="ava">?</div><h1>${esc(name||"JoinXN")}</h1><p class="addr">${esc(full)}</p><p class="bio">Ye naam abhi live nahi hai. Tumhara ho sakta hai!</p><a class="btn" href="/app.html">Ye domain lo — ₹10 se shuru</a><p class="foot">Powered by <a href="/">JoinXN</a></p>`;return;}
+const links=(prof?.links||"").split("\n").map(x=>x.trim()).filter(Boolean);
+document.getElementById("c").innerHTML=`<div class="ava">${esc((prof?.display_name||name)[0].toUpperCase())}</div><h1>${esc(prof?.display_name||name)}</h1><p class="addr">${esc(full)}</p><p class="bio">${esc(prof?.bio||"")}</p>`+
+links.map(l=>{const url=l.startsWith("http")?l:"https://"+l;return `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${esc(l.replace(/^https?:\/\//,""))}</a>`}).join("")+
+`<p class="foot">Powered by <a href="/">JoinXN</a> — Get your own domain for ₹10/year</p>`;})();
+</script></body></html>
