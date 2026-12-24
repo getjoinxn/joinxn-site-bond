@@ -3,17 +3,14 @@
 </style></head><body>
 <header><b>Join<span class="grad">XN</span> Dashboard</b><div><a href="/">← Website</a> <button class="ghost" id="logoutBtn" onclick="logout()" style="display:none">Logout</button></div></header>
 <main>
-<section id="auth" class="card"><h2>Login / Create account</h2><p class="muted">Apna domain lene ke liye account banao — hosting jaisa system.</p>
-<input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
-<div class="row"><button onclick="signup()">Create account</button><button class="ghost" onclick="login()">Login</button></div><p id="authMsg"></p></section>
 
-<section id="dash" class="hidden">
+<section id="dash">
 <div class="card"><h2>🔍 Domain search karo</h2>
 <div class="row"><input id="dname" placeholder="yourname" style="flex:2"><select id="ending"><option value="joinxn.cyou">.joinxn.cyou</option><option value="joinxn.bond">.joinxn.bond</option></select><button onclick="checkName()">Check</button></div>
 <p id="checkMsg"></p>
 <div id="orderBox" class="hidden"><h3>Order karo</h3>
 <select id="plan" onchange="updPrice()"><option value="starter1|50">Starter 1 saal — ₹50 ($0.50)</option><option value="starter3|300">Best Value 3 saal — ₹300 ($3)</option><option value="basic|10">Basic 1 saal — ₹10</option></select>
-<input id="cname" placeholder="Tumhara naam"><input id="bio" placeholder="Bio line (e.g. Creator | Gamer)"><textarea id="links" rows="3" placeholder="Links, ek line me ek (Instagram, YouTube...)"></textarea>
+<input id="cname" placeholder="Tumhara naam"><input id="cemail" type="email" placeholder="Email (domain ki khabar yahi milegi)"><input id="bio" placeholder="Bio line (e.g. Creator | Gamer)"><textarea id="links" rows="3" placeholder="Links, ek line me ek (Instagram, YouTube...)"></textarea>
 <p id="priceLine" class="muted"></p><button onclick="placeOrder()">Place Order</button><p id="orderMsg"></p></div></div>
 
 <div class="card" id="payBox" style="display:none"><h2>💳 UPI se payment karo</h2>
@@ -27,14 +24,17 @@
 
 <div class="card"><h2>👤 Profile</h2><input id="pname" placeholder="Display name"><input id="pbio" placeholder="Bio"><textarea id="plinks" rows="3" placeholder="Links, ek line me ek"></textarea><button onclick="saveProfile()">Save profile</button><p id="profMsg"></p></div>
 </section>
+<section id="auth" class="card"><h2>Login (optional)</h2><p class="muted">Domain lene ke liye login zaruri nahi — upar naam search karke seedha order karo. Baad me profile badalne ke liye account bana sakte ho.</p>
+<input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
+<div class="row"><button onclick="signup()">Create account</button><button class="ghost" onclick="login()">Login</button></div><p id="authMsg"></p></section>
 </main>
 <script>
 const sb=supabase.createClient("https://xebftigxldyoitqklhzi.supabase.co","sb_publishable_2sOSelJ83Hg3Ge12Am0hHg_tYSCCW4q");
 let user=null,currentOrder=null;
 const $=id=>document.getElementById(id);
-async function refresh(){const{data}=await sb.auth.getSession();user=data.session?.user||null;$("auth").classList.toggle("hidden",!!user);$("dash").classList.toggle("hidden",!user);$("logoutBtn").style.display=user?"inline-block":"none";if(user){loadMine();loadProfile();}}
+async function refresh(){const{data}=await sb.auth.getSession();user=data.session?.user||null;$("auth").classList.toggle("hidden",!!user);$("logoutBtn").style.display=user?"inline-block":"none";if(user){loadMine();loadProfile();}}
 sb.auth.onAuthStateChange(refresh);refresh();
-async function signup(){const{error}=await sb.auth.signUp({email:$("email").value,password:$("password").value});$("authMsg").textContent=error?error.message:"Account ban gaya! Email confirm karke login karo (agar turant login na ho).";$("authMsg").className=error?"err":"ok";}
+async function signup(){const{error}=await sb.auth.signUp({email:$("email").value,password:$("password").value});$("authMsg").textContent=error?error.message:"Account ban gaya! Ab login karo.";$("authMsg").className=error?"err":"ok";}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){$("authMsg").textContent=error.message;$("authMsg").className="err";}}
 async function logout(){await sb.auth.signOut();}
 async function checkName(){let n=$("dname").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");$("dname").value=n;if(n.length<3){$("checkMsg").textContent="Kam se kam 3 akshar ka naam rakho.";$("checkMsg").className="err";return;}
@@ -43,7 +43,7 @@ const{data:o}=await sb.from("orders").select("desired_name").eq("desired_name",n
 if((data&&data.length)||(o&&o.length)){$("checkMsg").textContent="❌ "+full+" pehle se liya hua hai. Dusra naam try karo.";$("checkMsg").className="err";$("orderBox").classList.add("hidden");}
 else{$("checkMsg").textContent="✅ "+full+" available hai!";$("checkMsg").className="ok";$("orderBox").classList.remove("hidden");updPrice();}}
 function updPrice(){const p=$("plan").value.split("|");$("priceLine").textContent="Total: ₹"+p[1]+" • Renewal ₹199/saal • Payment UPI se";}
-async function placeOrder(){const[plan,price]=$("plan").value.split("|");const row={user_id:user.id,email:user.email,customer_name:$("cname").value,desired_name:$("dname").value,ending:$("ending").value,plan,price_inr:+price,bio:$("bio").value,links:$("links").value,status:"pending_payment"};
+async function placeOrder(){const[plan,price]=$("plan").value.split("|");const row={user_id:user?user.id:null,email:user?user.email:$("cemail").value,customer_name:$("cname").value,desired_name:$("dname").value,ending:$("ending").value,plan,price_inr:+price,bio:$("bio").value,links:$("links").value,status:"pending_payment"};
 const{data,error}=await sb.from("orders").insert(row).select().single();
 if(error){$("orderMsg").textContent=error.message;$("orderMsg").className="err";return;}
 currentOrder=data;$("orderMsg").textContent="✅ Order mil gaya!";$("orderMsg").className="ok";
