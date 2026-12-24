@@ -17,7 +17,7 @@
 <p>QR scan karo ya button dabao. Exact amount pay karo — payment khud confirm hoga, OTP nahi lagega. Na ho to UTR dal do.</p>
 <p style="text-align:center"><img class="qr" id="qrImg" alt="UPI QR"></p>
 <p style="text-align:center"><a id="upiLink" href="#"><button>Pay with GPay / PhonePe / Paytm</button></a></p>
-<p class="muted" style="text-align:center">UPI ID: 9297795330@upi</p>
+<p class="muted" style="text-align:center">UPI ID: joinxn@ptyes</p>
 <input id="utr" placeholder="UTR / Reference number"><button onclick="submitUtr()">Payment ho gaya — confirm karo</button><p id="payMsg"></p></div>
 
 <div class="card"><h2>🌐 Mere Domains & Orders</h2><div id="myList" class="muted">Loading…</div></div>
@@ -48,7 +48,7 @@ const{data,error}=await sb.from("orders").insert(row).select().single();
 if(error){$("orderMsg").textContent=error.message;$("orderMsg").className="err";return;}
 currentOrder=data;$("orderMsg").textContent="✅ Order mil gaya!";$("orderMsg").className="ok";
 const uniq=(+price+((parseInt(data.id.replace(/-/g,"").slice(0,6),16)%90)+10)/100).toFixed(2);currentOrder.pay_amount=uniq;$("payMsg").textContent="Exact ₹"+uniq+" pay karo (paise se order pehchana jayega)";$("payMsg").className="ok";pollOrder();
-if(true){const upi="upi://pay?pa=9297795330@upi&pn=JoinXN&am="+uniq+"&cu=INR&tn="+encodeURIComponent("JoinXN "+row.desired_name+"."+row.ending);
+if(true){const upi="upi://pay?pa=joinxn@ptyes&pn=JoinXN&am="+uniq+"&cu=INR&tn="+encodeURIComponent("JoinXN "+row.desired_name+"."+row.ending);
 $("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(upi);$("upiLink").href=upi;$("payBox").style.display="block";$("payBox").scrollIntoView({behavior:"smooth"});}
 
 loadMine();}
