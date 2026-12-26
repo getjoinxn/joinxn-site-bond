@@ -49,10 +49,14 @@ if(error){$("orderMsg").textContent=error.message;$("orderMsg").className="err";
 currentOrder=data;$("orderMsg").textContent="✅ Order mil gaya!";$("orderMsg").className="ok";
 const uniq=(+price+((parseInt(data.id.replace(/-/g,"").slice(0,6),16)%90)+10)/100).toFixed(2);currentOrder.pay_amount=uniq;$("payMsg").textContent="Exact ₹"+uniq+" pay karo (paise se order pehchana jayega)";$("payMsg").className="ok";pollOrder();
 if(true){const upi="upi://pay?pa=opnajre@fam&pn=JoinXN&am="+uniq+"&cu=INR&tn="+encodeURIComponent("JoinXN "+row.desired_name+"."+row.ending);
-$("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(upi);$("upiLink").href=upi;$("payBox").style.display="block";$("payBox").scrollIntoView({behavior:"smooth"});}
+$("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(upi);$("upiLink").href=upi;$("payBox").style.display="block";$("payBox").scrollIntoView({behavior:"smooth"});gwCreate(uniq);}
 
 loadMine();}
-async function pollOrder(){if(!currentOrder)return;const{data}=await sb.from("orders").select("status").eq("id",currentOrder.id).single();if(data&&(data.status==="paid"||data.status==="active")){$("payMsg").textContent="✅ Payment confirm ho gaya! Domain live ho raha hai.";$("payMsg").className="ok";loadMine();return;}setTimeout(pollOrder,10000);}
+const GW="https://famapp-gateway-production-9364c704.up.railway.app";let gwOrder=null;
+async function gwCreate(amount){try{const r=await fetch(GW+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":"joinxn-fam-2026-secret"},body:JSON.stringify({amount:+amount,uniquePaise:false})});const j=await r.json();gwOrder=j.orderId||j.id||null;if(j.upiLink){$("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(j.upiLink);$("upiLink").href=j.upiLink;}}catch(e){}}
+async function pollOrder(){if(!currentOrder)return;
+if(gwOrder){try{const r=await fetch(GW+"/api/orders/"+gwOrder);const j=await r.json();if(j.paid||j.status==="PAID"){await sb.from("orders").update({status:"paid",utr:j.transactionId||j.utr||null}).eq("id",currentOrder.id);$("payMsg").textContent="✅ Payment confirm ho gaya! Domain live ho raha hai.";$("payMsg").className="ok";loadMine();return;}}catch(e){}}
+const{data}=await sb.from("orders").select("status").eq("id",currentOrder.id).single();if(data&&(data.status==="paid"||data.status==="active")){$("payMsg").textContent="✅ Payment confirm ho gaya! Domain live ho raha hai.";$("payMsg").className="ok";loadMine();return;}setTimeout(pollOrder,5000);}
 async function submitUtr(){if(!currentOrder)return;const{error}=await sb.from("orders").update({utr:$("utr").value,status:"payment_submitted"}).eq("id",currentOrder.id);
 $("payMsg").textContent=error?error.message:"✅ Dhanyavaad! Payment confirm hote hi domain live karke email kar denge.";$("payMsg").className=error?"err":"ok";loadMine();}
 async function loadMine(){const{data}=await sb.from("orders").select("*").order("created_at",{ascending:false});
