@@ -16,8 +16,8 @@
 <div class="card" id="payBox" style="display:none"><h2>💳 UPI se payment karo</h2>
 <p>QR scan karo ya button dabao. Exact amount pay karo — payment khud confirm hoga, OTP nahi lagega. Na ho to UTR dal do.</p>
 <p style="text-align:center"><img class="qr" id="qrImg" alt="UPI QR"></p>
-<p style="text-align:center"><a id="upiLink" href="#"><button>Pay with GPay / PhonePe / Paytm</button></a></p>
-<p class="muted" style="text-align:center">UPI ID: opnajre@fam</p>
+<p style="text-align:center"><button onclick="navigator.clipboard.writeText('opnajre@fam');this.textContent='✅ UPI ID copy ho gaya'">UPI ID copy karo: opnajre@fam</button></p>
+<p class="muted" style="text-align:center">QR scan karo ya UPI ID par exact amount bhejo. Link se payment kuch apps rok dete hain, isliye QR best hai.</p><a id="upiLink" href="#" style="display:none"></a>
 <input id="utr" placeholder="UTR / Reference number"><button onclick="submitUtr()">Payment ho gaya — confirm karo</button><p id="payMsg"></p></div>
 
 <div class="card"><h2>🌐 Mere Domains & Orders</h2><div id="myList" class="muted">Loading…</div></div>
